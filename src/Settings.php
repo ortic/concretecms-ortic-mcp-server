@@ -38,6 +38,8 @@ class Settings
         'enabled' => true,
         'read_only' => false,
         'express_entities' => [],
+        'rest_api_enabled' => false,
+        'rest_api_scopes' => [],
         'audit_enabled' => true,
         'allowed_origins' => [],
         'oauth_enabled' => true,
@@ -97,6 +99,38 @@ class Settings
     public function getExpressEntities(): array
     {
         return array_values(array_filter((array) $this->get('express_entities'), 'is_string'));
+    }
+
+    /** Tools generated from the REST API of Concrete (experimental). */
+    public function isRestApiEnabled(): bool
+    {
+        return (bool) $this->get('rest_api_enabled');
+    }
+
+    /** @return string[] scopes of the REST API whose operations become tools (* is a wildcard); empty: all */
+    public function getRestApiScopes(): array
+    {
+        return $this->stringList($this->get('rest_api_scopes'));
+    }
+
+    /**
+     * @param string[] $scopes the scopes of an API route (one of them is enough, as in the REST API)
+     */
+    public function isRestApiScopeAllowed(array $scopes): bool
+    {
+        $allowed = $this->getRestApiScopes();
+        if ($allowed === []) {
+            return true;
+        }
+        foreach ($scopes as $scope) {
+            foreach ($allowed as $pattern) {
+                if (fnmatch($pattern, $scope)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function isAuditEnabled(): bool

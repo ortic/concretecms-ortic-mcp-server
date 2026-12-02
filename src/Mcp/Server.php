@@ -189,6 +189,9 @@ class Server
             'To edit a page, call get_page with version="recent" to see its areas and block IDs, then use update_block, add_block or delete_block.',
             'Deleting a page moves it to the trash. Deleting files and users is permanent: confirm with the user first.',
         ];
+        if ($context->settings->isRestApiEnabled()) {
+            $lines[] = 'The tools whose names start with "api_" are generated from the REST API of the site: each one calls a single REST operation, and its arguments and result are the ones of that operation ("body" is the JSON request body). When another tool does the same task, prefer the other tool.';
+        }
         if ($context->developerAllowed) {
             $lines[] = 'Developer tools are enabled: you can read and change code in the directories allowed by the site owner (dev_* tools). Every change is backed up and can be reverted with dev_restore_file. PHP files are syntax-checked before they are saved, but a runtime error can still break the site, so make small changes, check the logs with dev_get_logs, and clear the cache with dev_clear_cache after changing templates or classes.';
         }

@@ -80,6 +80,8 @@ Enabled by default (each group can be switched off in the settings):
 
 Off by default: **Express** (`list_express_objects`, `search_express_entries`, `get_express_entry`, `create_express_entry`, `update_express_entry`, `delete_express_entry`) for the objects you select.
 
+Off by default and experimental: **REST API tools**. When enabled in the settings, every operation of Concrete's REST API becomes an additional tool, named `api_` plus the operation (`api_get_page_by_id`, `api_update_page_by_id` ...). The tools are generated from the OpenAPI specification of the site, so they also cover the operations that packages or newer versions of Concrete add, and the Express objects included in the REST API. They are called inside the site as the connected user: the REST API itself does not have to be enabled, and no API integration is needed. In the settings you choose which scopes of the REST API (`pages:read`, `files:*` ...) are offered; the choice applies to every token. Operations that upload a file are left out. The hand-written tools above stay the better choice where both exist: they are made for assistants (`update_block` keeps the fields you do not pass, `approve` publishes through the workflow), while a generated tool does exactly what its REST operation does. The list of operations is cached for five minutes; clear the cache to see new ones at once.
+
 How content changes work:
 
 - Page and block changes are saved to the newest **unapproved version**, like editing in the browser. Pass `approve: true` or call `approve_page_version` to publish; approval goes through the page workflow if one is configured.

@@ -14,6 +14,8 @@ defined('C5_EXECUTE') or die('Access Denied.');
  * @var bool $prettyUrls
  * @var bool $developerPermissionGranted
  * @var string $taskPermissionsUrl
+ * @var string[] $restApiScopes
+ * @var string|null $restApiError
  */
 $roots = $settings->getDeveloperRoots();
 $extraRoots = array_diff($roots, ['application', 'packages']);
@@ -87,6 +89,28 @@ $selectedExpress = $settings->getExpressEntities();
                 <div class="form-text"><?= t('If none is selected, the objects marked "Include this entity in REST API integrations" are exposed.') ?></div>
             </div>
         <?php } ?>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend><?= t('REST API tools (experimental)') ?></legend>
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="rest_api_enabled" name="rest_api_enabled" value="1"<?= $settings->isRestApiEnabled() ? ' checked' : '' ?>>
+            <label class="form-check-label" for="rest_api_enabled"><?= t('Add a tool for every operation of the REST API') ?></label>
+            <div class="form-text"><?= t('The tools (their names start with "api_") are generated from the OpenAPI specification of this site, so they include the operations added by packages and the Express objects included in the REST API. They are added to the standard tools, act with the permissions of the connected user and are called inside the site: the REST API itself does not have to be enabled. File uploads are not available this way.') ?></div>
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="rest_api_scopes"><?= t('Scopes of the REST API to offer (one per line, * matches anything, empty: all)') ?></label>
+            <textarea class="form-control font-monospace" rows="3" id="rest_api_scopes" name="rest_api_scopes" placeholder="pages:*"><?= h(implode("\n", $settings->getRestApiScopes())) ?></textarea>
+            <div class="form-text">
+                <?= t('An operation becomes a tool only when its scope is listed here. This applies to every token and connection.') ?>
+                <?php if (!empty($restApiScopes)) { ?>
+                    <?= t('Scopes on this site:') ?> <code><?= h(implode(' ', $restApiScopes)) ?></code>
+                <?php } ?>
+            </div>
+            <?php if (!empty($restApiError)) { ?>
+                <div class="alert alert-warning mt-2"><?= t('The REST API tools could not be generated: %s', h($restApiError)) ?></div>
+            <?php } ?>
+        </div>
     </fieldset>
 
     <fieldset class="mb-4">

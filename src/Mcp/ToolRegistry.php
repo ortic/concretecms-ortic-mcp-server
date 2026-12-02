@@ -20,6 +20,7 @@ class ToolRegistry
         Tools\UserTools::class,
         Tools\GroupTools::class,
         Tools\ExpressTools::class,
+        Tools\RestApiTools::class,
         Tools\DeveloperFileTools::class,
         Tools\DeveloperMaintenanceTools::class,
     ];
@@ -71,6 +72,10 @@ class ToolRegistry
         }
         if ($tool->group === 'developer_maintenance') {
             return $context->developerAllowed && $this->settings->isMaintenanceEnabled();
+        }
+        if ($tool->group === Tools\RestApiTools::GROUP) {
+            // The provider only returns them when they are enabled, for the allowed scopes.
+            return $this->settings->isRestApiEnabled();
         }
 
         return $this->settings->isGroupEnabled($tool->group);

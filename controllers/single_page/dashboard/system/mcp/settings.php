@@ -6,6 +6,7 @@ use Concrete\Core\Page\Controller\DashboardPageController;
 use Concrete\Core\Permission\Key\Key;
 use Ortic\McpServer\Auth\Permissions;
 use Ortic\McpServer\Http\Urls;
+use Ortic\McpServer\Mcp\Tools\RestApiTools;
 use Ortic\McpServer\Settings as McpSettings;
 
 defined('C5_EXECUTE') or die('Access Denied.');
@@ -38,6 +39,15 @@ class Settings extends DashboardPageController
         $key = Key::getByHandle(Permissions::DEVELOPER);
         $this->set('taskPermissionsUrl', (string) \URL::to('/dashboard/system/permissions/tasks'));
         $this->set('developerKeyExists', (bool) $key);
+        $restApiScopes = [];
+        if ($settings->isRestApiEnabled()) {
+            try {
+                $restApiScopes = $this->app->make(RestApiTools::class)->getKnownScopes();
+            } catch (\Throwable $e) {
+                $this->set('restApiError', $e->getMessage());
+            }
+        }
+        $this->set('restApiScopes', $restApiScopes);
     }
 
     public function save()
@@ -59,6 +69,8 @@ class Settings extends DashboardPageController
             $settings->set('group_' . $group, in_array($group, $groups, true));
         }
         $settings->set('express_entities', array_values(array_filter((array) ($all['express_entities'] ?? []), 'is_string')));
+        $settings->set('rest_api_enabled', (bool) $post->get('rest_api_enabled'));
+        $settings->set('rest_api_scopes', $settings->stringList((string) $post->get('rest_api_scopes')));
         $settings->set('allowed_origins', $settings->stringList((string) $post->get('allowed_origins')));
 
         $settings->set('oauth_enabled', (bool) $post->get('oauth_enabled'));
